@@ -20,6 +20,12 @@ from urllib.parse import urlparse
 
 from .request_options import RequestOptions
 
+DEFAULT_ALLOWED_HOSTS = frozenset(
+    {
+            "api.ebay.com",
+    }
+)
+
 
 class ListingMetadataConfiguration:
     def __init__(
@@ -29,15 +35,21 @@ class ListingMetadataConfiguration:
         metadata_base_url: str | None = None,
         taxonomy_base_url: str | None = None,
         allowed_hosts: Iterable[str] | None = None,
+        http_allowed_hosts: Iterable[str] | None = None,
     ) -> None:
         self.access_token: str | None = None
         self.default_request_options: RequestOptions = RequestOptions()
         self.allowed_hosts = set(allowed_hosts or ())
+        self._http_allowed_hosts = set(http_allowed_hosts or ())
 
         self.catalog_base_url = self._validate_host(catalog_base_url or "https://api.ebay.com/commerce/catalog/v1_beta")
         self.charity_base_url = self._validate_host(charity_base_url or "https://api.ebay.com/commerce/charity/v1")
         self.metadata_base_url = self._validate_host(metadata_base_url or "https://api.ebay.com/sell/metadata/v1")
         self.taxonomy_base_url = self._validate_host(taxonomy_base_url or "https://api.ebay.com/commerce/taxonomy/v1")
+
+    def __repr__(self) -> str:
+        token = "[REDACTED]" if self.access_token else None
+        return f"ListingMetadataConfiguration(access_token={token!r})"
 
     def set_access_token(self, token: str) -> None:
         self.access_token = token
@@ -49,9 +61,7 @@ class ListingMetadataConfiguration:
         return self.default_request_options
 
     def get_allowed_hosts(self) -> set[str]:
-        return {
-            "api.ebay.com",
-        } | self.allowed_hosts
+        return set(DEFAULT_ALLOWED_HOSTS) | self.allowed_hosts
 
     def get_catalog_base_url(self) -> str:
         return self.catalog_base_url
@@ -68,11 +78,13 @@ class ListingMetadataConfiguration:
     def _validate_host(self, url: str) -> str:
         try:
             parsed = urlparse(url)
-            if not parsed.hostname or parsed.hostname not in self.get_allowed_hosts():
-                raise ValueError(f"URL host not in allowed list: {url}")
-        except ValueError:
-            raise
         except Exception as error:
             raise ValueError(f"Invalid URL: {url}") from error
+        if parsed.scheme != "https" and not (
+            parsed.scheme == "http" and parsed.hostname in self._http_allowed_hosts
+        ):
+            raise ValueError(f"URL must use https: {url}")
+        if not parsed.hostname or parsed.hostname not in self.get_allowed_hosts():
+            raise ValueError(f"URL host not in allowed list: {url}")
         return url
 
