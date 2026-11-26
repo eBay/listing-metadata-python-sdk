@@ -55,7 +55,7 @@ class MetadataApiClient(BaseRequestBuilder):
         register_default_deserializer(TextParseNodeFactory)
         register_default_deserializer(FormParseNodeFactory)
         if not self.request_adapter.base_url:
-            self.request_adapter.base_url = "https://api.ebay.com/sell/metadata/v1"
+            self.request_adapter.base_url = "https://api.ebay.com{basePath}"
         self.path_parameters["base_url"] = self.request_adapter.base_url
     
     @property

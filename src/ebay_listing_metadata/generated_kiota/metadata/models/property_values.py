@@ -28,7 +28,7 @@ class PropertyValues(AdditionalDataHolder, Parsable):
 
     # The name of the property.<br><br>For example, typical vehicle property names are 'Make', 'Model', 'Year', 'Engine', and 'Trim', but will vary based on the eBay marketplace and the eBay category.
     property_name: Optional[str] = None
-    # The value for the property specified in the <b>properyName</b> field.<br><br>For example, if the <b>propertyName</b> is <code>make</code>, then the <b>propertyValue</b> will be the specific make of the vehicle, such as <code>Toyota</code>.
+    # The value for the property specified in the <b>propertyName</b> field.<br><br>For example, if the <b>propertyName</b> is <code>make</code>, then the <b>propertyValue</b> will be the specific make of the vehicle, such as <code>Toyota</code>.
     property_value: Optional[str] = None
     
     @staticmethod

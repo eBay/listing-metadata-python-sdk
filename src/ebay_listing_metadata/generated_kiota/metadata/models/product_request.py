@@ -35,15 +35,15 @@ class ProductRequest(AdditionalDataHolder, Parsable):
 
     # This array is used to filter the properties of an application, such as a vehicle's make or model, that will be returned in the response.<br><br>Application property filters are specified as name-value pairs. Only products compatible with these name-value pairs will be returned.
     application_property_filters: Optional[list[PropertyFilterInner]] = None
-    # This array defines the type of properties that are returned for the catalog-enabled category.<br><br>For example, if you specify <code>Searchable</code>, the compatibility details will contain properties that can be used to search for products, such as make or model.<br><br><span class="tablenote"><b>Note:</b> This field cannot be used alongside <b>dataPropertyName</b>. If both are used, an error will occur.</span><br><b>Valid values:</b><ul><li><code>DisplayableProductDetails</code>: Properties for use in a user interface to describe products.</li><li><code>DisplayableSearchResults</code>: Properties for use in results for product searches.</li><li><code>Searchable</code>: Properties for use in searches.</li><li><code>Sortable</code>: Properties that are suitable for sorting.</li></ul><br><b>Default:</b> <code>DisplayableSearchResults</code>
+    # This array defines the type of properties that are returned for the catalog-enabled category.<br><br>For example, if you specify <code>Searchable</code>, the compatibility details will contain properties that can be used to search for products, such as make or model.<br><br><span class="tablenote"><b>Note:</b> This field cannot be used alongside <b>datasetPropertyName</b>. If both are used, an error will occur.</span><br><b>Valid values:</b><ul><li><code>DisplayableProductDetails</code>: Properties for use in a user interface to describe products.</li><li><code>DisplayableSearchResults</code>: Properties for use in results for product searches.</li><li><code>Searchable</code>: Properties for use in searches.</li><li><code>Sortable</code>: Properties that are suitable for sorting.</li></ul><br><b>Default:</b> <code>DisplayableSearchResults</code>
     dataset: Optional[list[str]] = None
     # This comma-delimted array can be used to define the specific property name(s) that will be returned in the response.<br><br>For example, if you specify <code>Engine</code>, the result set will only contain engines that are compatible with the input criteria.<br><br><span class="tablenote"><b>Note:</b> This array cannot be used alongside <b>dataset</b>. If both are used, an error will occur.</span>
     dataset_property_name: Optional[list[str]] = None
-    # This container can be used to specify whether or not to filter out products which are disabled for selling on eBay and/or disabled for product review. 
+    # This type defines the booleans used to determine if a product is excluded from eBay selling and/or review.
     disabled_product_filter: Optional[DisabledProductFilter] = None
-    # This container controls the pagination of the result set.
+    # This type defines the fields used to control the pagination of the result set.
     pagination_input: Optional[PaginationInput] = None
-    # This container is used to provide unique identifier for the product. The product identifier consists of an identifier type and value, and are unique across all sites.
+    # This type defines the supported product identifiers.
     product_identifier: Optional[ProductIdentifier] = None
     # This array controls the sort order of compatibility properties.
     sort_orders: Optional[list[SortOrderInner]] = None

@@ -28,6 +28,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
+    from ...models.error_message import ErrorMessage
     from ...models.specification_request import SpecificationRequest
     from ...models.specification_response import SpecificationResponse
 
@@ -56,11 +57,17 @@ class Get_compatibilities_by_specificationRequestBuilder(BaseRequestBuilder):
         request_info = self.to_post_request_information(
             body, request_configuration
         )
+        from ...models.error_message import ErrorMessage
+
+        error_mapping: dict[str, type[ParsableFactory]] = {
+            "400": ErrorMessage,
+            "500": ErrorMessage,
+        }
         if not self.request_adapter:
             raise Exception("Http core is null") 
         from ...models.specification_response import SpecificationResponse
 
-        return await self.request_adapter.send_async(request_info, SpecificationResponse, None)
+        return await self.request_adapter.send_async(request_info, SpecificationResponse, error_mapping)
     
     def to_post_request_information(self,body: SpecificationRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """

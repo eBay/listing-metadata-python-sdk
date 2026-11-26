@@ -25,14 +25,14 @@ if TYPE_CHECKING:
 @dataclass
 class SpecificationResponse(AdditionalDataHolder, Parsable):
     """
-    This type defines the fields used in the <b>getCompatibilitiesBySpecification</b> response.
+    This type defines the fields used in the <b>getCompatibilitiesBySpecification</b> response.<br><br><b>pagination:</b> <div class="msgbox_important"><p class="msgbox_importantInDiv" data-mc-autonum="&lt;b&gt;&lt;span style=&quot;color: #dd1e31;&quot; class=&quot;mcFormatColor&quot;&gt;Important! &lt;/span&gt;&lt;/b&gt;"><span class="autonumber"><span><b><span style="color: #dd1e31;" class="mcFormatColor">Important!</span></b></span></span> Not currently returned. For future use. </p></div> <!-- This container returns the pagination settings for the result set.-->
     """
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
     # This container returns the list of all compatible application name-value pairs for the given filter criteria.
-    compatibility_details: Optional[list[Compatibility]] = None
-    # <div class="msgbox_important"><p class="msgbox_importantInDiv" data-mc-autonum="&lt;b&gt;&lt;span style=&quot;color: #dd1e31;&quot; class=&quot;mcFormatColor&quot;&gt;Important! &lt;/span&gt;&lt;/b&gt;"><span class="autonumber"><span><b><span style="color: #dd1e31;" class="mcFormatColor">Important!</span></b></span></span> Not currently returned. For future use. </p></div> <!-- This container returns the pagination settings for the result set.-->
+    compatibilities: Optional[list[Compatibility]] = None
+    # This type defines the pagination settings for a result set.
     pagination: Optional[Pagination] = None
     
     @staticmethod
@@ -58,7 +58,7 @@ class SpecificationResponse(AdditionalDataHolder, Parsable):
         from .pagination import Pagination
 
         fields: dict[str, Callable[[Any], None]] = {
-            "compatibilityDetails": lambda n : setattr(self, 'compatibility_details', n.get_collection_of_object_values(Compatibility)),
+            "compatibilities": lambda n : setattr(self, 'compatibilities', n.get_collection_of_object_values(Compatibility)),
             "pagination": lambda n : setattr(self, 'pagination', n.get_object_value(Pagination)),
         }
         return fields
@@ -71,7 +71,7 @@ class SpecificationResponse(AdditionalDataHolder, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_collection_of_object_values("compatibilityDetails", self.compatibility_details)
+        writer.write_collection_of_object_values("compatibilities", self.compatibilities)
         writer.write_object_value("pagination", self.pagination)
         writer.write_additional_data_value(self.additional_data)
     

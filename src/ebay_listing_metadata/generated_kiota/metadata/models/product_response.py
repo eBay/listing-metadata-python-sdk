@@ -32,7 +32,7 @@ class ProductResponse(AdditionalDataHolder, Parsable):
 
     # This container provides compatibility details for the specified product.
     compatibility_details: Optional[list[ProductResponseCompatibilityDetails]] = None
-    # This container returns the pagination settings for the result set.
+    # This type defines the pagination settings for a result set.
     pagination: Optional[Pagination] = None
     
     @staticmethod

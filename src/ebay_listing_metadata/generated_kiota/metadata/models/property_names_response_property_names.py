@@ -33,7 +33,7 @@ class PropertyNamesResponsePropertyNames(AdditionalDataHolder, Parsable):
     property_display_name: Optional[str] = None
     # The canonical name of a property. This value is used as part of the name-value pairs used to specify compatibility.
     property_name: Optional[str] = None
-    # The metadata for a property.
+    # This type defines the property name metadata.
     property_name_metadata: Optional[PropertyNamesResponsePropertyNameMetadata] = None
     
     @staticmethod

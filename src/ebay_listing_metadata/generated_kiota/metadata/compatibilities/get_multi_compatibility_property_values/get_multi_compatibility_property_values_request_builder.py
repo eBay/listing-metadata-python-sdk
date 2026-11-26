@@ -28,6 +28,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
+    from ...models.error_message import ErrorMessage
     from ...models.multi_compatibility_property_values_request import MultiCompatibilityPropertyValuesRequest
     from ...models.multi_compatibility_property_values_response import MultiCompatibilityPropertyValuesResponse
 
@@ -46,7 +47,7 @@ class Get_multi_compatibility_property_valuesRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: MultiCompatibilityPropertyValuesRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[MultiCompatibilityPropertyValuesResponse]:
         """
-        This method is used to retrieve product compatibility property values associated with multiple property names, in the specified category.<br><br>Compatibility property values can be used alongside the corresponding compatibility property name (retrieved using the <a href="/develop/api/sell/metadata_api#sell-metadata_api-compatibilities-getcompatibilitypropertynames" >getCompatibilityPropertyNames</a> method) to describe the assembly for which an item is compatible.<br><br>The <b>categoryId</b> of the compatibility-enabled category for which to retrieve compatibility property values is required in the request body, as well as the <b>propertyNames</b> for which you wish to retrieve associated property values. The <b>propertyFilter</b> array is also required to constrain the output. Only property values associated with the specified name-value pairs will be returned.
+        This method is used to retrieve product compatibility property values associated with multiple property names, in the specified category.<br><br>Compatibility property values can be used alongside the corresponding compatibility property name (retrieved using the <a href="/develop/api/sell/metadata_api#sell-metadata_api-compatibilities-getcompatibilitypropertynames" >getCompatibilityPropertyNames</a> method) to describe the assembly for which an item is compatible.<br><br>The <b>categoryId</b> of the compatibility-enabled category for which to retrieve compatibility property values is required in the request body, as well as the <b>propertyNames</b> for which you wish to retrieve associated property values. The <b>propertyFilters</b> array is also required to constrain the output. Only property values associated with the specified name-value pairs will be returned.
         param body: This type defines the category ID and property names for which to retrieve values.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[MultiCompatibilityPropertyValuesResponse]
@@ -56,15 +57,21 @@ class Get_multi_compatibility_property_valuesRequestBuilder(BaseRequestBuilder):
         request_info = self.to_post_request_information(
             body, request_configuration
         )
+        from ...models.error_message import ErrorMessage
+
+        error_mapping: dict[str, type[ParsableFactory]] = {
+            "400": ErrorMessage,
+            "500": ErrorMessage,
+        }
         if not self.request_adapter:
             raise Exception("Http core is null") 
         from ...models.multi_compatibility_property_values_response import MultiCompatibilityPropertyValuesResponse
 
-        return await self.request_adapter.send_async(request_info, MultiCompatibilityPropertyValuesResponse, None)
+        return await self.request_adapter.send_async(request_info, MultiCompatibilityPropertyValuesResponse, error_mapping)
     
     def to_post_request_information(self,body: MultiCompatibilityPropertyValuesRequest, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        This method is used to retrieve product compatibility property values associated with multiple property names, in the specified category.<br><br>Compatibility property values can be used alongside the corresponding compatibility property name (retrieved using the <a href="/develop/api/sell/metadata_api#sell-metadata_api-compatibilities-getcompatibilitypropertynames" >getCompatibilityPropertyNames</a> method) to describe the assembly for which an item is compatible.<br><br>The <b>categoryId</b> of the compatibility-enabled category for which to retrieve compatibility property values is required in the request body, as well as the <b>propertyNames</b> for which you wish to retrieve associated property values. The <b>propertyFilter</b> array is also required to constrain the output. Only property values associated with the specified name-value pairs will be returned.
+        This method is used to retrieve product compatibility property values associated with multiple property names, in the specified category.<br><br>Compatibility property values can be used alongside the corresponding compatibility property name (retrieved using the <a href="/develop/api/sell/metadata_api#sell-metadata_api-compatibilities-getcompatibilitypropertynames" >getCompatibilityPropertyNames</a> method) to describe the assembly for which an item is compatible.<br><br>The <b>categoryId</b> of the compatibility-enabled category for which to retrieve compatibility property values is required in the request body, as well as the <b>propertyNames</b> for which you wish to retrieve associated property values. The <b>propertyFilters</b> array is also required to constrain the output. Only property values associated with the specified name-value pairs will be returned.
         param body: This type defines the category ID and property names for which to retrieve values.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
