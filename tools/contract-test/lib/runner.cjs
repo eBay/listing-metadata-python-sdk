@@ -76,31 +76,10 @@ function serverPath(spec) {
   return new URL(url).pathname.replace(/\/$/, '');
 }
 
-function makeParameters(
-  spec,
-  pathItem,
-  operation,
-  method,
-  binaryPart,
-  binaryOctet,
-  id,
-  skipBodylessContentLanguage
-) {
+function makeParameters(spec, pathItem, operation, method, binaryPart, binaryOctet) {
   return [...(pathItem.parameters || []), ...(operation.parameters || [])]
     .map((parameter) => resolve(spec, parameter))
     .filter((parameter) => ['path', 'query', 'header'].includes(parameter.in))
-    .filter((parameter) => {
-      if (
-        !skipBodylessContentLanguage ||
-        method !== 'get' ||
-        operation.requestBody ||
-        parameter.in !== 'header' ||
-        parameter.name.toLowerCase() !== 'content-language'
-      )
-        return true;
-      if (parameter.required) throw new Error(`Required Content-Language on bodyless GET: ${id}`);
-      return false;
-    })
     .map((parameter) => ({
       name: parameter.name,
       in: parameter.in,
@@ -208,7 +187,7 @@ function makeResponses(
   return cases;
 }
 
-function makeCases(specFile, includeErrors = false, skipBodylessContentLanguage = false) {
+function makeCases(specFile, includeErrors = false) {
   const spec = JSON.parse(fs.readFileSync(specFile, 'utf8'));
   const base = serverPath(spec);
   const cases = [];
@@ -225,16 +204,7 @@ function makeCases(specFile, includeErrors = false, skipBodylessContentLanguage 
         );
       const octetSchema = requestContent['application/octet-stream']?.schema;
       const binaryOctet = octetSchema && resolve(spec, octetSchema).format === 'binary';
-      const parameters = makeParameters(
-        spec,
-        pathItem,
-        operation,
-        method,
-        binaryPart,
-        binaryOctet,
-        id,
-        skipBodylessContentLanguage
-      );
+      const parameters = makeParameters(spec, pathItem, operation, method, binaryPart, binaryOctet);
       const body = makeBody(spec, requestContent, binaryPart, binaryOctet);
       const requestMediaType = requestContent['application/json']?.schema
         ? 'application/json'
@@ -586,18 +556,12 @@ async function run(
   specs,
   adapter,
   includeErrors = false,
-  skipBodylessContentLanguage = false,
   graphqlOperations = null,
-  graphqlSchema = null,
-  graphqlNumericDecimal = false
+  graphqlSchema = null
 ) {
-  const restCases = specs.flatMap((spec) =>
-    makeCases(spec, includeErrors, skipBodylessContentLanguage)
-  );
+  const restCases = specs.flatMap((spec) => makeCases(spec, includeErrors));
   const graphqlCases = graphqlOperations
-    ? await makeGraphqlCases(graphqlOperations, graphqlSchema, {
-        numericDecimal: graphqlNumericDecimal
-      })
+    ? await makeGraphqlCases(graphqlOperations, graphqlSchema)
     : [];
   const cases = [...restCases, ...graphqlCases];
   if (!cases.length) throw new Error('No contract operations found');
@@ -711,20 +675,12 @@ function parseOptions(args) {
   const specs = [];
   let specDirectory = null;
   let includeErrors = false;
-  let skipBodylessContentLanguage = false;
   let graphqlOperations = null;
   let graphqlSchema = null;
-  let graphqlNumericDecimal = false;
   let index = 0;
   while (index < args.length && args[index] !== '--') {
     if (args[index] === '--errors') {
       includeErrors = true;
-      index += 1;
-    } else if (args[index] === '--skip-bodyless-content-language') {
-      skipBodylessContentLanguage = true;
-      index += 1;
-    } else if (args[index] === '--graphql-numeric-decimal') {
-      graphqlNumericDecimal = true;
       index += 1;
     } else if (args[index] === '--spec' && args[index + 1]) {
       specs.push(args[index + 1]);
@@ -745,32 +701,22 @@ function parseOptions(args) {
     specs,
     specDirectory,
     includeErrors,
-    skipBodylessContentLanguage,
     graphqlOperations,
     graphqlSchema,
-    graphqlNumericDecimal,
     index
   };
 }
 
 function parseArgs(args) {
-  const {
-    specs,
-    specDirectory,
-    includeErrors,
-    skipBodylessContentLanguage,
-    graphqlOperations,
-    graphqlSchema,
-    graphqlNumericDecimal,
-    index
-  } = parseOptions(args);
+  const { specs, specDirectory, includeErrors, graphqlOperations, graphqlSchema, index } =
+    parseOptions(args);
   if (
     args[index] !== '--' ||
     index === args.length - 1 ||
     (!specs.length && specDirectory === null && graphqlOperations === null)
   ) {
     throw new Error(
-      'Usage: node runner.cjs [--errors] [--spec-directory <dir> | --spec <file>] [--graphql-operations <dir> --graphql-schema <file> [--graphql-numeric-decimal]] -- <adapter command>'
+      'Usage: node runner.cjs [--errors] [--spec-directory <dir> | --spec <file>] [--graphql-operations <dir> --graphql-schema <file>] -- <adapter command>'
     );
   }
   if (specDirectory !== null && specs.length)
@@ -781,33 +727,17 @@ function parseArgs(args) {
   return {
     specs: specDirectory === null ? specs : specsInDirectory(specDirectory),
     includeErrors,
-    skipBodylessContentLanguage,
     adapter: args.slice(index + 1),
-    ...(graphqlOperations ? { graphqlOperations, graphqlSchema } : {}),
-    ...(graphqlNumericDecimal ? { graphqlNumericDecimal } : {})
+    ...(graphqlOperations ? { graphqlOperations, graphqlSchema } : {})
   };
 }
 
 if (require.main === module) {
   try {
-    const {
-      specs,
-      adapter,
-      includeErrors,
-      skipBodylessContentLanguage,
-      graphqlOperations,
-      graphqlSchema,
-      graphqlNumericDecimal
-    } = parseArgs(process.argv.slice(2));
-    run(
-      specs,
-      adapter,
-      includeErrors,
-      skipBodylessContentLanguage,
-      graphqlOperations,
-      graphqlSchema,
-      graphqlNumericDecimal
-    )
+    const { specs, adapter, includeErrors, graphqlOperations, graphqlSchema } = parseArgs(
+      process.argv.slice(2)
+    );
+    run(specs, adapter, includeErrors, graphqlOperations, graphqlSchema)
       .then((code) => {
         process.exitCode = code;
       })
