@@ -239,55 +239,6 @@ test('case generation expects an empty POST body to have Content-Length zero', (
   }
 });
 
-test('bodyless GET omits optional Content-Language only when requested', () => {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'contract-spec-'));
-  try {
-    const specFile = path.join(folder, 'headers.json');
-    const operation = {
-      operationId: 'getPolicies',
-      parameters: [
-        { name: 'Content-Language', in: 'header', required: false, schema: { type: 'string' } },
-        { name: 'X-Region', in: 'header', schema: { type: 'string' } }
-      ],
-      responses: { 200: { description: 'OK' } }
-    };
-    fs.writeFileSync(
-      specFile,
-      JSON.stringify({
-        openapi: '3.0.0',
-        paths: {
-          '/policies': {
-            get: operation,
-            post: {
-              ...operation,
-              operationId: 'postPolicies',
-              requestBody: { content: { 'application/json': { schema: { type: 'object' } } } }
-            }
-          }
-        }
-      })
-    );
-    assert.equal(makeCases(specFile)[0].parameters.length, 2);
-    const [getCase, postCase] = makeCases(specFile, false, true);
-    assert.deepEqual(
-      getCase.parameters.map((parameter) => parameter.name),
-      ['X-Region']
-    );
-    assert.deepEqual(
-      postCase.parameters.map((parameter) => parameter.name),
-      ['Content-Language', 'X-Region']
-    );
-    operation.parameters[0].required = true;
-    fs.writeFileSync(
-      specFile,
-      JSON.stringify({ openapi: '3.0.0', paths: { '/policies': { get: operation } } })
-    );
-    assert.throws(() => makeCases(specFile, false, true), /Required Content-Language.*GET/);
-  } finally {
-    fs.rmSync(folder, { recursive: true, force: true });
-  }
-});
-
 test('request verification checks path, query, header, token and body', () => {
   const testCase = {
     method: 'POST',
@@ -645,35 +596,30 @@ test('runner checks Guzzle transport error status and body separately from decod
   }
 });
 
-for (const [numericDecimal, value] of [
-  [false, '1'],
-  [true, 1]
-]) {
-  test(`GraphQL Decimal fixtures use ${numericDecimal ? 'numeric' : 'string-encoded'} values`, async () => {
-    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'contract-decimal-'));
-    try {
-      const schema = path.join(folder, 'schema.graphqls');
-      const operations = path.join(folder, 'operations');
-      fs.mkdirSync(operations);
-      fs.writeFileSync(
-        schema,
-        'scalar Decimal scalar Long type Query { item(value: Decimal): Item! } type Item { value: Decimal! count: Long! }'
-      );
-      fs.writeFileSync(
-        path.join(operations, 'item.graphql'),
-        'query GetItem($value: Decimal) { item(value: $value) { value count } }'
-      );
-      const [typed, raw] = await makeGraphqlCases(operations, schema, { numericDecimal });
-      assert.deepEqual(typed.body.variables, { value });
-      assert.deepEqual(raw.body.variables, { value });
-      assert.deepEqual(typed.response.data.item, { value, count: 1 });
-      assert.deepEqual(raw.response.data.item, { value, count: 1 });
-      assert.equal(typed.mockResponse.data.item.value, value);
-    } finally {
-      fs.rmSync(folder, { recursive: true, force: true });
-    }
-  });
-}
+test('GraphQL Decimal fixtures use string-encoded values', async () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'contract-decimal-'));
+  try {
+    const schema = path.join(folder, 'schema.graphqls');
+    const operations = path.join(folder, 'operations');
+    fs.mkdirSync(operations);
+    fs.writeFileSync(
+      schema,
+      'scalar Decimal scalar Long type Query { item(value: Decimal): Item! } type Item { value: Decimal! count: Long! }'
+    );
+    fs.writeFileSync(
+      path.join(operations, 'item.graphql'),
+      'query GetItem($value: Decimal) { item(value: $value) { value count } }'
+    );
+    const [typed, raw] = await makeGraphqlCases(operations, schema);
+    assert.deepEqual(typed.body.variables, { value: '1' });
+    assert.deepEqual(raw.body.variables, { value: '1' });
+    assert.deepEqual(typed.response.data.item, { value: '1', count: 1 });
+    assert.deepEqual(raw.response.data.item, { value: '1', count: 1 });
+    assert.equal(typed.mockResponse.data.item.value, '1');
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+});
 
 test('GraphQL fixtures include optional variables and fields without recursive inputs', async () => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'contract-optional-'));
@@ -775,14 +721,7 @@ test('GraphQL fixtures exercise mock HTTP and decoded SDK results', async () => 
       ]) {
         logs.length = 0;
         assert.equal(
-          await run(
-            [],
-            [process.execPath, '-e', adapter, change],
-            false,
-            false,
-            operations,
-            schema
-          ),
+          await run([], [process.execPath, '-e', adapter, change], false, operations, schema),
           code
         );
         const output = logs.join('\n');
@@ -827,14 +766,7 @@ test('GraphQL fixtures exercise mock HTTP and decoded SDK results', async () => 
       );
       logs.length = 0;
       assert.equal(
-        await run(
-          [specFile],
-          [process.execPath, '-e', adapter, 'ok'],
-          false,
-          false,
-          operations,
-          schema
-        ),
+        await run([specFile], [process.execPath, '-e', adapter, 'ok'], false, operations, schema),
         0
       );
       const combined = logs.join('\n');
@@ -863,14 +795,8 @@ test('runner CLI requires definitions and an adapter command', () => {
   assert.deepEqual(parseArgs(['--errors', '--spec', 'a.json', '--', 'java']), {
     specs: ['a.json'],
     includeErrors: true,
-    skipBodylessContentLanguage: false,
     adapter: ['java']
   });
-  assert.equal(
-    parseArgs(['--skip-bodyless-content-language', '--spec', 'a.json', '--', 'java'])
-      .skipBodylessContentLanguage,
-    true
-  );
   assert.throws(() => parseArgs(['--spec', 'a.json']), /Usage:/);
   assert.deepEqual(
     parseArgs([
@@ -884,7 +810,6 @@ test('runner CLI requires definitions and an adapter command', () => {
     {
       specs: [],
       includeErrors: false,
-      skipBodylessContentLanguage: false,
       adapter: ['java'],
       graphqlOperations: 'operations',
       graphqlSchema: 'schema.graphqls'
@@ -893,18 +818,6 @@ test('runner CLI requires definitions and an adapter command', () => {
   assert.throws(
     () => parseArgs(['--graphql-operations', 'operations', '--', 'java']),
     /both --graphql/
-  );
-  assert.equal(
-    parseArgs([
-      '--graphql-numeric-decimal',
-      '--graphql-operations',
-      'operations',
-      '--graphql-schema',
-      'schema.graphqls',
-      '--',
-      'dotnet'
-    ]).graphqlNumericDecimal,
-    true
   );
 });
 
@@ -918,7 +831,6 @@ test('runner CLI recursively expands and sorts a spec directory', () => {
     assert.deepEqual(parseArgs(['--errors', '--spec-directory', folder, '--', 'java']), {
       specs: ['nested/a.json', 'nested/b.json', 'z.json'].map((file) => path.join(folder, file)),
       includeErrors: true,
-      skipBodylessContentLanguage: false,
       adapter: ['java']
     });
     assert.throws(
