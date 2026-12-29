@@ -9,10 +9,10 @@ Python client for eBay listing reference data: catalog, charity, marketplace met
 
 ## Installation
 
-From a checkout of this repository:
+Install from [PyPI](https://pypi.org/project/ebay-listing-metadata-python-sdk/):
 
 ```bash
-python -m pip install .
+pip install ebay-listing-metadata-python-sdk
 ```
 
 ## Usage
