@@ -32,7 +32,7 @@ class CategoryPolicy(AdditionalDataHolder, Parsable):
 
     # If this field is returned as true, the corresponding category supports immediate payment for listings. The immediate payment feature is applicable to fixed-price listings, to auction listings with the Buy It Now option enabled, and for a motor vehicle listing that requires an initial deposit. If the immediate payment feature is enabled for a listing, the buyer must pay immediately after clicking the 'Buy it Now' button. This field is only returned when true.
     auto_pay_enabled: Optional[bool] = None
-    # If this field is returned as true, the corresponding category supports business-to-business (B2B) VAT listings. If this field is not present, the category does not B2B VAT listings. This field is not returned when false. This feature is applicable to the eBay Germany (DE), Austria (AT), and Switzerland (CH) sites only.
+    # If this field is returned as true, the corresponding category supports business-to-business (B2B) VAT listings. If this field is not present, the category does not support B2B VAT listings. This field is not returned when false. This feature is applicable to the eBay Germany (DE), Austria (AT), and Switzerland (CH) sites only.
     b2b_vat_enabled: Optional[bool] = None
     # The unique identifier of the eBay leaf category for which metadata is being returned.
     category_id: Optional[str] = None

@@ -28,7 +28,7 @@ class AspectValueDistribution(AdditionalDataHolder, Parsable):
 
     # The localized value of the category aspect identified by <strong>refinement.aspectDistributions.localizedAspectName</strong>.
     localized_aspect_value: Optional[str] = None
-    # The number of times the value of <strong>localizedAspectValue</strong> has been used for eBay product listings. By comparing this quantity to the <strong>matchCount</strong> for other values of the same aspect, you can present a histogram of the values to sellers, who can use that information to select which aspect value is most appropriate for their product. You can then include the user-selected value in the the <strong>search</strong> call's <strong>aspect_filter</strong> parameter to refine your search.
+    # The number of times the value of <strong>localizedAspectValue</strong> has been used for eBay product listings. By comparing this quantity to the <strong>matchCount</strong> for other values of the same aspect, you can present a histogram of the values to sellers, who can use that information to select which aspect value is most appropriate for their product. You can then include the user-selected value in the <strong>search</strong> call's <strong>aspect_filter</strong> parameter to refine your search.
     match_count: Optional[int] = None
     # A HATEOAS reference that further refines the search with this particular <strong>localizedAspectValue</strong>.
     refinement_href: Optional[str] = None
