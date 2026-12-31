@@ -28,7 +28,7 @@ class ItemConditionDescriptorValueConstraint(AdditionalDataHolder, Parsable):
 
     # This string is returned if the corresponding condition descriptor value requires an associated condition descriptor that must also be specified in a listing. The condition descriptor ID for the associated condition descriptors is returned here.
     applicable_to_condition_descriptor_id: Optional[str] = None
-    # This array is returned if the corresponding condition descriptor value is required for one or more associated condition descriptor values that must also be specified in a listing. The condition descriptor values IDs for the associated condition descriptor values are returned here.
+    # This array is returned if the corresponding condition descriptor value is required for one or more associated condition descriptor values that must also be specified in a listing. The condition descriptor value IDs for the associated condition descriptor values are returned here.
     applicable_to_condition_descriptor_value_ids: Optional[list[str]] = None
     
     @staticmethod

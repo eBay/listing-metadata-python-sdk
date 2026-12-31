@@ -69,11 +69,11 @@ class MotorsListingPolicy(AdditionalDataHolder, Parsable):
     ebay_motors_pro_street_count: Optional[int] = None
     # If returned as <code>true</code>, this indicates the category supports the use of an eBay Product ID (e.g. ePID) to identify which motorcycles and/or scooters are compatible with a motor vehicle part or accessory. ePIDs can only be used to identify motorcycles and scooters on the Germany and UK sites.
     epid_supported: Optional[bool] = None
-    # This field indicates whether or not the category supports the use of a K type to identify the cars and trucks compatible with a motor vehicle part or accessory. Only the AU, DE, ES, FR, IT, and UK marketplaces support the use of K types. See <a href="/api-docs/user-guides/static/trading-user-guide/manually-specify-compatibility.html#ktype" target="_blank">Compatibility by K type</a> for more information
+    # This field indicates whether or not the category supports the use of a K type to identify the cars and trucks compatible with a motor vehicle part or accessory. Only the AU, DE, ES, FR, IT, and UK marketplaces support the use of K types. See <a href="/api-docs/user-guides/static/trading-user-guide/manually-specify-compatibility.html#ktype" target="_blank">Compatibility by K type</a> for more information.
     k_type_supported: Optional[bool] = None
     # This array shows the supported distances (in miles) for different types of Local Market subscription types in this category. Motor vehicle listings will be shown to buyers located within these proximities of the vehicle's location.
     local_listing_distances: Optional[list[LocalListingDistance]] = None
-    # Specifies whether this category supports Motor Local Market Classified Ad listings.
+    # Specifies whether this category supports Motors Local Market Classified Ad listings.
     local_market_ad_format_enabled: Optional[AdFormatEnabledEnum] = None
     # Specifies whether this category supports auto-accept for Best Offers for Motors Local Market Classified Ads.
     local_market_auto_accept_enabled: Optional[bool] = None
@@ -93,7 +93,7 @@ class MotorsListingPolicy(AdditionalDataHolder, Parsable):
     local_market_counter_offer_enabled: Optional[bool] = None
     # Indicates whether the category supports a seller creating a Motors Local Market listing without a subscription. This feature is only available to licensed vehicle dealers.
     local_market_non_subscription: Optional[bool] = None
-    # Indicates if the payment method should be displayed to the user for this category in an Motors Local Market Classified Ad listing. Even if enabled, checkout may or may not be enabled.
+    # Indicates if the payment method should be displayed to the user for this category in a Motors Local Market Classified Ad listing. Even if enabled, checkout may or may not be enabled.
     local_market_payment_method_check_out_enabled: Optional[ClassifiedAdPaymentMethodEnabledEnum] = None
     # Indicates the number of phone numbers that can be included through contact information for this category.
     local_market_phone_count: Optional[int] = None
@@ -101,9 +101,9 @@ class MotorsListingPolicy(AdditionalDataHolder, Parsable):
     local_market_premium_subscription: Optional[bool] = None
     # Indicates whether the category supports the Regular level subscription to Motors Local Market listings. This feature is only available to licensed vehicle dealers.
     local_market_regular_subscription: Optional[bool] = None
-    # Specifies the whether this category allows seller-level contact information for Motors Local Market Classified Ad listings.
+    # Specifies whether this category allows seller-level contact information for Motors Local Market Classified Ad listings.
     local_market_seller_contact_details_enabled: Optional[bool] = None
-    # Indicates if shipping methods should be displayed to the user for this category in an Motors Local Market Classified Ad listing. Even if enabled, checkout may or may not be enabled.
+    # Indicates if shipping methods should be displayed to the user for this category in a Motors Local Market Classified Ad listing. Even if enabled, checkout may or may not be enabled.
     local_market_shipping_method_enabled: Optional[bool] = None
     # Indicates whether the category supports the Specialty level subscription to Motors Local Market listings. This feature is only available to licensed vehicle dealers.
     local_market_speciality_subscription: Optional[bool] = None

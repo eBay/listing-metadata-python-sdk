@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 @dataclass
 class ShippingCarrierResponse(AdditionalDataHolder, Parsable):
     """
-    This type provides applicable shipping carrier metadata for returned for the marketplace.
+    This type provides applicable shipping carrier metadata returned for the marketplace.
     """
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)

@@ -29,7 +29,7 @@ class ItemConditionDescriptorValue(AdditionalDataHolder, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
 
-    # Additional information about the the condition of the item that is not included in the <b>conditionDescriptorValueHelpText</b> field.
+    # Additional information about the condition of the item that is not included in the <b>conditionDescriptorValueHelpText</b> field.
     condition_descriptor_value_additional_help_text: Optional[list[str]] = None
     # The constraints on a condition descriptor value, such as which descriptor value IDs and Descriptor ID it is associated with.
     condition_descriptor_value_constraints: Optional[list[ItemConditionDescriptorValueConstraint]] = None

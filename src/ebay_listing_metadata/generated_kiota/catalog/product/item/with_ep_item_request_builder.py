@@ -46,7 +46,7 @@ class WithEpItemRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[Product]:
         """
-        This method retrieves details of the catalog product identified by the eBay product identifier (ePID) specified in the request. These details include the product's title and description, aspects and their values, associated images, applicable category IDs, and any recognized identifiers that apply to the product. <br /><br /> For a new listing, you can use the <strong>search</strong> method to identify candidate products on which to base the listing, then use the <strong>getProduct</strong> method to present the full details of those candidate products to the seller to make a a final selection.
+        This method retrieves details of the catalog product identified by the eBay product identifier (ePID) specified in the request. These details include the product's title and description, aspects and their values, associated images, applicable category IDs, and any recognized identifiers that apply to the product. <br /><br /> For a new listing, you can use the <strong>search</strong> method to identify candidate products on which to base the listing, then use the <strong>getProduct</strong> method to present the full details of those candidate products to the seller to make a final selection.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[Product]
         """
@@ -69,7 +69,7 @@ class WithEpItemRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        This method retrieves details of the catalog product identified by the eBay product identifier (ePID) specified in the request. These details include the product's title and description, aspects and their values, associated images, applicable category IDs, and any recognized identifiers that apply to the product. <br /><br /> For a new listing, you can use the <strong>search</strong> method to identify candidate products on which to base the listing, then use the <strong>getProduct</strong> method to present the full details of those candidate products to the seller to make a a final selection.
+        This method retrieves details of the catalog product identified by the eBay product identifier (ePID) specified in the request. These details include the product's title and description, aspects and their values, associated images, applicable category IDs, and any recognized identifiers that apply to the product. <br /><br /> For a new listing, you can use the <strong>search</strong> method to identify candidate products on which to base the listing, then use the <strong>getProduct</strong> method to present the full details of those candidate products to the seller to make a final selection.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
